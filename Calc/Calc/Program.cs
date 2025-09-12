@@ -2,24 +2,19 @@
 using System.Collections.Generic;
 class Calculator{
     private double? memory = null;
-    private double current = 0;
-    private bool isNewCalculation = true;
+    private double cur = 0;
+    private bool newCalculation = true;
     public void Run(){
         Console.WriteLine("Калькулятор запущен. Введите выражение (например: 2 + 3) или 'exit' для выхода. Знаки действия +, -, *, /, %, 1/x, x^2, sqrt, m+, m-, mr (например: 4 1/x)");
 
         while (true){
-            try{
-                Console.Write("> ");
-                string input = Console.ReadLine()?.Trim();
-                if (string.IsNullOrEmpty(input))
-                    continue;
-                if (input.ToLower() == "exit")
-                    break;
-                ProcessInput(input);
-            }
-            catch (Exception ex){
-                Console.WriteLine($"Ошибка: {ex.Message}");
-            }
+            Console.Write("> ");
+            string input = Console.ReadLine()?.Trim();
+            if (string.IsNullOrEmpty(input))
+                continue;
+            if (input.ToLower() == "exit")
+                break;
+            ProcessInput(input);  
         }
     }
     private void ProcessInput(string input){
@@ -27,93 +22,90 @@ class Calculator{
         if (parts.Length == 0)
             return;
         if (double.TryParse(parts[0], out double number)){
-            current = number;
-            isNewCalculation = false;
+            cur = number;
+            newCalculation = false;
             if (parts.Length > 1){
-                // Обрабатываем операцию после числа
-                ProcessOperation(parts[1], parts.Length > 2 ? parts[2] : null);
+                Operation(parts[1], parts.Length > 2 ? parts[2] : null);
             }
             else{
-                Console.WriteLine($"= {current}");
+                Console.WriteLine($"= {cur}");
             }
         }
         else{
-            // Обрабатываем операцию с текущим значением
-            ProcessOperation(parts[0], parts.Length > 1 ? parts[1] : null);
+            Operation(parts[0], parts.Length > 1 ? parts[1] : null);
         }
     }
-
-    private void ProcessOperation(string operation, string nextNumberStr = null){
+    private void Operation(string operation, string nextNum = null){
         switch (operation.ToLower()){
             case "+":
-                if (TryGetNextNumber(nextNumberStr, out double addNum))
-                    current += addNum;
+                if (GetNum(nextNum, out double add))
+                    cur += add;
                 break;
 
             case "-":
-                if (TryGetNextNumber(nextNumberStr, out double subNum))
-                    current -= subNum;
+                if (GetNum(nextNum, out double sub))
+                    cur -= sub;
                 break;
 
             case "*":
-                if (TryGetNextNumber(nextNumberStr, out double mulNum))
-                    current *= mulNum;
+                if (GetNum(nextNum, out double mul))
+                    cur *= mul;
                 break;
 
             case "/":
-                if (TryGetNextNumber(nextNumberStr, out double divNum)){
-                    if (divNum == 0){
+                if (GetNum(nextNum, out double div)){
+                    if (div == 0){
                         Console.WriteLine("Ошибка: деление на ноль");
                         return;
                     }
-                    current /= divNum;
+                    cur /= div;
                 }
                 break;
 
             case "%":
-                if (TryGetNextNumber(nextNumberStr, out double modNum)){
-                    if (modNum == 0){
+                if (GetNum(nextNum, out double mod)){
+                    if (mod == 0){
                         Console.WriteLine("Ошибка: деление на ноль");
                         return;
                     }
-                    current %= modNum;
+                    cur %= mod;
                 }
                 break;
 
             case "1/x":
-                if (current == 0){
+                if (cur == 0){
                     Console.WriteLine("Ошибка: деление на ноль");
                     return;
                 }
-                current = 1 / current;
+                cur = 1 / cur;
                 break;
 
             case "x^2":
-                current *= current;
+                cur *= cur;
                 break;
 
             case "sqrt":
-                if (current < 0){
+                if (cur < 0){
                     Console.WriteLine("Ошибка: корень из отрицательного числа");
                     return;
                 }
-                current = Math.Sqrt(current);
+                cur = Math.Sqrt(cur);
                 break;
 
             case "m+":
-                memory = (memory ?? 0) + current;
-                Console.WriteLine($"Значение {current} добавлено в память. Текущая память: {memory}");
+                memory = (memory ?? 0) + cur;
+                Console.WriteLine($"Значение {cur} добавлено в память. Текущая память: {memory}");
                 return;
 
             case "m-":
-                memory = (memory ?? 0) - current;
-                Console.WriteLine($"Значение {current} вычтено из памяти. Текущая память: {memory}");
+                memory = (memory ?? 0) - cur;
+                Console.WriteLine($"Значение {cur} вычтено из памяти. Текущая память: {memory}");
                 return;
 
             case "mr":
                 if (memory.HasValue){
-                    current = memory.Value;
-                    Console.WriteLine($"Значение из памяти: {current}");
+                    cur = memory.Value;
+                    Console.WriteLine($"Значение из памяти: {cur}");
                 }
                 else{
                     Console.WriteLine("Память пуста");
@@ -125,20 +117,19 @@ class Calculator{
                 return;
         }
 
-        Console.WriteLine($"= {current}");
-        isNewCalculation = false;
+        Console.WriteLine($"= {cur}");
+        newCalculation = false;
     }
-    private bool TryGetNextNumber(string nextNumberStr, out double number){
-        if (string.IsNullOrEmpty(nextNumberStr)){
+    private bool GetNum(string nextNum, out double number){
+        if (string.IsNullOrEmpty(nextNum)){
             Console.WriteLine("Ошибка: ожидается число после операции");
             number = 0;
             return false;
         }
-        if (!double.TryParse(nextNumberStr, out number)){
+        if (!double.TryParse(nextNum, out number)){
             Console.WriteLine("Ошибка: некорректное число");
             return false;
         }
-
         return true;
     }
 }
